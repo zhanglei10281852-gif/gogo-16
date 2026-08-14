@@ -136,37 +136,9 @@ func runIndex(args []string) {
 	}
 	fmt.Printf("Found %d candidate files\n", len(files))
 
-	added := 0
-	updated := 0
-	unchanged := 0
-
-	for _, fi := range files {
-		existing, exists := idx.GetDocumentByPath(fi.Path)
-		if exists && !*force {
-			if existing.Checksum == fi.Checksum {
-				unchanged++
-				continue
-			}
-		}
-
-		content, err := os.ReadFile(fi.Path)
-		if err != nil {
-			continue
-		}
-
-		_, err = idx.AddDocument(fi.Path, string(content), fi.ModTime.Unix(), fi.Size, fi.Checksum)
-		if err != nil {
-			continue
-		}
-
-		if exists {
-			updated++
-		} else {
-			added++
-		}
-	}
-
-	fmt.Printf("Added: %d, Updated: %d, Unchanged: %d\n", added, updated, unchanged)
+	stats := indexScannedFiles(idx, absRoot, files, *force)
+	fmt.Printf("Added: %d, Updated: %d, Unchanged: %d, Removed: %d\n",
+		stats.added, stats.updated, stats.unchanged, stats.removed)
 
 	if err := saveIndex(idx); err != nil {
 		fmt.Fprintf(os.Stderr, "Error saving index: %v\n", err)
@@ -174,6 +146,66 @@ func runIndex(args []string) {
 	}
 
 	fmt.Printf("Index saved to %s\n", getIndexPath())
+}
+
+type indexStats struct {
+	added     int
+	updated   int
+	unchanged int
+	removed   int
+}
+
+func indexScannedFiles(idx *index.Index, root string, files []scanner.FileInfo, force bool) indexStats {
+	stats := indexStats{}
+	scannedPaths := make(map[string]struct{}, len(files))
+
+	for _, fi := range files {
+		scannedPaths[filepath.Clean(fi.Path)] = struct{}{}
+
+		existing, exists := idx.GetDocumentByPath(fi.Path)
+		if exists && !force && existing.Checksum == fi.Checksum {
+			stats.unchanged++
+			continue
+		}
+
+		content, err := os.ReadFile(fi.Path)
+		if err != nil {
+			continue
+		}
+		if _, err := idx.AddDocument(fi.Path, string(content), fi.ModTime.Unix(), fi.Size, fi.Checksum); err != nil {
+			continue
+		}
+
+		if exists {
+			stats.updated++
+		} else {
+			stats.added++
+		}
+	}
+
+	stats.removed = removeMissingDocuments(idx, root, scannedPaths)
+	return stats
+}
+
+func removeMissingDocuments(idx *index.Index, root string, scannedPaths map[string]struct{}) int {
+	removed := 0
+	for _, docID := range idx.AllDocIDs() {
+		doc, ok := idx.GetDocument(docID)
+		if !ok || !pathWithinRoot(root, doc.Path) {
+			continue
+		}
+		if _, found := scannedPaths[filepath.Clean(doc.Path)]; found {
+			continue
+		}
+		idx.RemoveDocument(docID)
+		removed++
+	}
+	return removed
+}
+
+func pathWithinRoot(root, path string) bool {
+	rel, err := filepath.Rel(filepath.Clean(root), filepath.Clean(path))
+	return err == nil && rel != "." && filepath.IsLocal(rel)
 }
 
 func runSearch(args []string) {
