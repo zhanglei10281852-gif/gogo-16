@@ -1,0 +1,82 @@
+Go result repository container validation
+task_id: 16
+task_type: bugfix
+platform: linux/arm64
+image: gomark-task-16-arm64-parent:8ca2381e6ebd
+started_at: 2026-08-15T07:55:05.410Z
+finished_at: 2026-08-15T07:59:17.476Z
+status: pass
+verification_1: expected_exit=1; actual_exit=1; matched=true; command=go test ./cmd/searchcli -run "^TestIndexRescan" -count=1 -v
+
+===== command 1 =====
+phase: bug_reproduction
+$ docker run --rm --network none --platform linux/arm64 --mount type=bind,source=E:\gomark\tmp\task-package-16-02b97000-2cab-4467-bd30-2c56aca57ddd\trusted-test.patch,target=/tmp/gomark-trusted-test.patch,readonly -e GOTOOLCHAIN=local -e GOPROXY=off -e GOSUMDB=off gomark-task-16-arm64-parent:8ca2381e6ebd bash -c set -o pipefail
+git apply --check /tmp/gomark-trusted-test.patch >/dev/null || exit 97
+git apply /tmp/gomark-trusted-test.patch >/dev/null || exit 98
+cd '/app'
+echo "$ go test ./cmd/searchcli -run \"^TestIndexRescan\" -count=1 -v"
+go test ./cmd/searchcli -run "^TestIndexRescan" -count=1 -v
+cwd: E:\gomark\tmp\task-package-16-02b97000-2cab-4467-bd30-2c56aca57ddd\parent-source
+actual_exit: 1
+--- stdout ---
+$ go test ./cmd/searchcli -run "^TestIndexRescan" -count=1 -v
+=== RUN   TestIndexRescanRemovesDeletedFileFromPersistedSearch
+Scanning /tmp/TestIndexRescanRemovesDeletedFileFromPersistedSearch1435502877/002...
+Found 2 candidate files
+Added: 2, Updated: 0, Unchanged: 0
+Index saved to /tmp/TestIndexRescanRemovesDeletedFileFromPersistedSearch1435502877/001/.localsearch/index.gob
+Scanning /tmp/TestIndexRescanRemovesDeletedFileFromPersistedSearch1435502877/002...
+Found 1 candidate files
+Added: 0, Updated: 0, Unchanged: 1
+Index saved to /tmp/TestIndexRescanRemovesDeletedFileFromPersistedSearch1435502877/001/.localsearch/index.gob
+    index_lifecycle_test.go:30: expected one document after rescan, got 2
+--- FAIL: TestIndexRescanRemovesDeletedFileFromPersistedSearch (0.06s)
+=== RUN   TestIndexRescanDoesNotDeleteOtherOrSimilarPrefixRoot
+Scanning /tmp/TestIndexRescanDoesNotDeleteOtherOrSimilarPrefixRoot3960884154/002/notes...
+Found 1 candidate files
+Added: 1, Updated: 0, Unchanged: 0
+Index saved to /tmp/TestIndexRescanDoesNotDeleteOtherOrSimilarPrefixRoot3960884154/001/.localsearch/index.gob
+Scanning /tmp/TestIndexRescanDoesNotDeleteOtherOrSimilarPrefixRoot3960884154/002/other...
+Found 1 candidate files
+Added: 1, Updated: 0, Unchanged: 0
+Index saved to /tmp/TestIndexRescanDoesNotDeleteOtherOrSimilarPrefixRoot3960884154/001/.localsearch/index.gob
+Scanning /tmp/TestIndexRescanDoesNotDeleteOtherOrSimilarPrefixRoot3960884154/002/notes-backup...
+Found 1 candidate files
+Added: 1, Updated: 0, Unchanged: 0
+Index saved to /tmp/TestIndexRescanDoesNotDeleteOtherOrSimilarPrefixRoot3960884154/001/.localsearch/index.gob
+Scanning /tmp/TestIndexRescanDoesNotDeleteOtherOrSimilarPrefixRoot3960884154/002/notes...
+Found 0 candidate files
+Added: 0, Updated: 0, Unchanged: 0
+Index saved to /tmp/TestIndexRescanDoesNotDeleteOtherOrSimilarPrefixRoot3960884154/001/.localsearch/index.gob
+    index_lifecycle_test.go:61: expected only the deleted root document to be removed, got 3 documents
+--- FAIL: TestIndexRescanDoesNotDeleteOtherOrSimilarPrefixRoot (0.01s)
+=== RUN   TestIndexRescanReconcilesDeletesWithForceAndUpdates
+=== RUN   TestIndexRescanReconcilesDeletesWithForceAndUpdates/incremental
+Scanning /tmp/TestIndexRescanReconcilesDeletesWithForceAndUpdatesincremental1027572608/002...
+Found 2 candidate files
+Added: 2, Updated: 0, Unchanged: 0
+Index saved to /tmp/TestIndexRescanReconcilesDeletesWithForceAndUpdatesincremental1027572608/001/.localsearch/index.gob
+Scanning /tmp/TestIndexRescanReconcilesDeletesWithForceAndUpdatesincremental1027572608/002...
+Found 1 candidate files
+Added: 0, Updated: 1, Unchanged: 0
+Index saved to /tmp/TestIndexRescanReconcilesDeletesWithForceAndUpdatesincremental1027572608/001/.localsearch/index.gob
+    index_lifecycle_test.go:93: expected one document after update and deletion, got 2
+=== RUN   TestIndexRescanReconcilesDeletesWithForceAndUpdates/force
+Scanning /tmp/TestIndexRescanReconcilesDeletesWithForceAndUpdatesforce3678547890/002...
+Found 2 candidate files
+Added: 2, Updated: 0, Unchanged: 0
+Index saved to /tmp/TestIndexRescanReconcilesDeletesWithForceAndUpdatesforce3678547890/001/.localsearch/index.gob
+Scanning /tmp/TestIndexRescanReconcilesDeletesWithForceAndUpdatesforce3678547890/002...
+Found 1 candidate files
+Added: 0, Updated: 1, Unchanged: 0
+Index saved to /tmp/TestIndexRescanReconcilesDeletesWithForceAndUpdatesforce3678547890/001/.localsearch/index.gob
+    index_lifecycle_test.go:93: expected one document after update and deletion, got 2
+--- FAIL: TestIndexRescanReconcilesDeletesWithForceAndUpdates (0.02s)
+    --- FAIL: TestIndexRescanReconcilesDeletesWithForceAndUpdates/incremental (0.01s)
+    --- FAIL: TestIndexRescanReconcilesDeletesWithForceAndUpdates/force (0.01s)
+FAIL
+FAIL	github.com/localsearch/cli/cmd/searchcli	0.236s
+FAIL
+
+--- stderr ---
+

@@ -6,6 +6,7 @@ import (
 	"os"
 	"path/filepath"
 	"sort"
+	"strings"
 	"time"
 
 	"github.com/localsearch/cli/internal/index"
@@ -140,7 +141,13 @@ func runIndex(args []string) {
 	updated := 0
 	unchanged := 0
 
+	// Track every file present on disk during this scan so we can drop
+	// documents for files that have since been deleted.
+	scannedPaths := make(map[string]struct{}, len(files))
+
 	for _, fi := range files {
+		scannedPaths[fi.Path] = struct{}{}
+
 		existing, exists := idx.GetDocumentByPath(fi.Path)
 		if exists && !*force {
 			if existing.Checksum == fi.Checksum {
@@ -166,7 +173,27 @@ func runIndex(args []string) {
 		}
 	}
 
-	fmt.Printf("Added: %d, Updated: %d, Unchanged: %d\n", added, updated, unchanged)
+	// Reconcile deletions: remove documents that live under this root but no
+	// longer exist on disk. Only documents within absRoot are considered, so
+	// documents from other roots (or roots whose names merely share a prefix,
+	// e.g. "notes" vs "notes-backup") are left untouched.
+	removed := 0
+	for _, id := range idx.AllDocIDs() {
+		doc, ok := idx.GetDocument(id)
+		if !ok {
+			continue
+		}
+		if !isPathUnderRoot(doc.Path, absRoot) {
+			continue
+		}
+		if _, exists := scannedPaths[doc.Path]; exists {
+			continue
+		}
+		idx.RemoveDocument(id)
+		removed++
+	}
+
+	fmt.Printf("Added: %d, Updated: %d, Unchanged: %d, Removed: %d\n", added, updated, unchanged, removed)
 
 	if err := saveIndex(idx); err != nil {
 		fmt.Fprintf(os.Stderr, "Error saving index: %v\n", err)
@@ -174,6 +201,18 @@ func runIndex(args []string) {
 	}
 
 	fmt.Printf("Index saved to %s\n", getIndexPath())
+}
+
+// isPathUnderRoot reports whether path is located within root. It uses
+// path-separator-aware containment rather than a plain string prefix, so that
+// a root like "/a/notes" does not match "/a/notes-backup/x" (the character
+// following the root must be a path separator). path and root are expected to
+// be clean absolute paths, as produced by filepath.Abs.
+func isPathUnderRoot(path, root string) bool {
+	if path == root {
+		return true
+	}
+	return strings.HasPrefix(path, root+string(os.PathSeparator))
 }
 
 func runSearch(args []string) {

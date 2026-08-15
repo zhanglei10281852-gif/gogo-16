@@ -1,0 +1,95 @@
+Go result repository container validation
+task_id: 16
+task_type: bugfix
+platform: linux/amd64
+image: gomark-task-16-amd64:8ca2381e6ebd
+started_at: 2026-08-15T07:54:38.113Z
+finished_at: 2026-08-15T07:55:05.333Z
+status: pass
+verification_1: expected_exit=0; actual_exit=0; matched=true; command=go test ./cmd/searchcli -run "^TestIndexRescan" -count=1 -v
+verification_2: expected_exit=0; actual_exit=0; matched=true; command=go test -buildvcs=false -count=1 ./...
+
+===== command 1 =====
+phase: result_verification
+$ docker run --rm --network none --platform linux/amd64 --mount type=bind,source=E:\gomark\tmp\task-package-16-02b97000-2cab-4467-bd30-2c56aca57ddd\trusted-test.patch,target=/tmp/gomark-trusted-test.patch,readonly -e GOTOOLCHAIN=local -e GOPROXY=off -e GOSUMDB=off gomark-task-16-amd64:8ca2381e6ebd bash -c set -o pipefail
+git apply --check /tmp/gomark-trusted-test.patch >/dev/null || exit 97
+git apply /tmp/gomark-trusted-test.patch >/dev/null || exit 98
+go test ./cmd/searchcli -run "^TestIndexRescan" -count=1 -v
+cwd: E:\gomark\tmp\task-package-16-02b97000-2cab-4467-bd30-2c56aca57ddd\source
+actual_exit: 0
+--- stdout ---
+=== RUN   TestIndexRescanRemovesDeletedFileFromPersistedSearch
+Scanning /tmp/TestIndexRescanRemovesDeletedFileFromPersistedSearch3265126309/002...
+Found 2 candidate files
+Added: 2, Updated: 0, Unchanged: 0, Removed: 0
+Index saved to /tmp/TestIndexRescanRemovesDeletedFileFromPersistedSearch3265126309/001/.localsearch/index.gob
+Scanning /tmp/TestIndexRescanRemovesDeletedFileFromPersistedSearch3265126309/002...
+Found 1 candidate files
+Added: 0, Updated: 0, Unchanged: 1, Removed: 1
+Index saved to /tmp/TestIndexRescanRemovesDeletedFileFromPersistedSearch3265126309/001/.localsearch/index.gob
+--- PASS: TestIndexRescanRemovesDeletedFileFromPersistedSearch (0.01s)
+=== RUN   TestIndexRescanDoesNotDeleteOtherOrSimilarPrefixRoot
+Scanning /tmp/TestIndexRescanDoesNotDeleteOtherOrSimilarPrefixRoot1498291665/002/notes...
+Found 1 candidate files
+Added: 1, Updated: 0, Unchanged: 0, Removed: 0
+Index saved to /tmp/TestIndexRescanDoesNotDeleteOtherOrSimilarPrefixRoot1498291665/001/.localsearch/index.gob
+Scanning /tmp/TestIndexRescanDoesNotDeleteOtherOrSimilarPrefixRoot1498291665/002/other...
+Found 1 candidate files
+Added: 1, Updated: 0, Unchanged: 0, Removed: 0
+Index saved to /tmp/TestIndexRescanDoesNotDeleteOtherOrSimilarPrefixRoot1498291665/001/.localsearch/index.gob
+Scanning /tmp/TestIndexRescanDoesNotDeleteOtherOrSimilarPrefixRoot1498291665/002/notes-backup...
+Found 1 candidate files
+Added: 1, Updated: 0, Unchanged: 0, Removed: 0
+Index saved to /tmp/TestIndexRescanDoesNotDeleteOtherOrSimilarPrefixRoot1498291665/001/.localsearch/index.gob
+Scanning /tmp/TestIndexRescanDoesNotDeleteOtherOrSimilarPrefixRoot1498291665/002/notes...
+Found 0 candidate files
+Added: 0, Updated: 0, Unchanged: 0, Removed: 1
+Index saved to /tmp/TestIndexRescanDoesNotDeleteOtherOrSimilarPrefixRoot1498291665/001/.localsearch/index.gob
+--- PASS: TestIndexRescanDoesNotDeleteOtherOrSimilarPrefixRoot (0.01s)
+=== RUN   TestIndexRescanReconcilesDeletesWithForceAndUpdates
+=== RUN   TestIndexRescanReconcilesDeletesWithForceAndUpdates/incremental
+Scanning /tmp/TestIndexRescanReconcilesDeletesWithForceAndUpdatesincremental3186039111/002...
+Found 2 candidate files
+Added: 2, Updated: 0, Unchanged: 0, Removed: 0
+Index saved to /tmp/TestIndexRescanReconcilesDeletesWithForceAndUpdatesincremental3186039111/001/.localsearch/index.gob
+Scanning /tmp/TestIndexRescanReconcilesDeletesWithForceAndUpdatesincremental3186039111/002...
+Found 1 candidate files
+Added: 0, Updated: 1, Unchanged: 0, Removed: 1
+Index saved to /tmp/TestIndexRescanReconcilesDeletesWithForceAndUpdatesincremental3186039111/001/.localsearch/index.gob
+=== RUN   TestIndexRescanReconcilesDeletesWithForceAndUpdates/force
+Scanning /tmp/TestIndexRescanReconcilesDeletesWithForceAndUpdatesforce1198426676/002...
+Found 2 candidate files
+Added: 2, Updated: 0, Unchanged: 0, Removed: 0
+Index saved to /tmp/TestIndexRescanReconcilesDeletesWithForceAndUpdatesforce1198426676/001/.localsearch/index.gob
+Scanning /tmp/TestIndexRescanReconcilesDeletesWithForceAndUpdatesforce1198426676/002...
+Found 1 candidate files
+Added: 0, Updated: 1, Unchanged: 0, Removed: 1
+Index saved to /tmp/TestIndexRescanReconcilesDeletesWithForceAndUpdatesforce1198426676/001/.localsearch/index.gob
+--- PASS: TestIndexRescanReconcilesDeletesWithForceAndUpdates (0.00s)
+    --- PASS: TestIndexRescanReconcilesDeletesWithForceAndUpdates/incremental (0.00s)
+    --- PASS: TestIndexRescanReconcilesDeletesWithForceAndUpdates/force (0.00s)
+PASS
+ok  	github.com/localsearch/cli/cmd/searchcli	0.020s
+
+--- stderr ---
+
+
+===== command 2 =====
+phase: result_verification
+$ docker run --rm --network none --platform linux/amd64 --mount type=bind,source=E:\gomark\tmp\task-package-16-02b97000-2cab-4467-bd30-2c56aca57ddd\trusted-test.patch,target=/tmp/gomark-trusted-test.patch,readonly -e GOTOOLCHAIN=local -e GOPROXY=off -e GOSUMDB=off gomark-task-16-amd64:8ca2381e6ebd bash -c set -o pipefail
+git apply --check /tmp/gomark-trusted-test.patch >/dev/null || exit 97
+git apply /tmp/gomark-trusted-test.patch >/dev/null || exit 98
+go test -buildvcs=false -count=1 ./...
+cwd: E:\gomark\tmp\task-package-16-02b97000-2cab-4467-bd30-2c56aca57ddd\source
+actual_exit: 0
+--- stdout ---
+?   	github.com/localsearch/cli/internal/scanner	[no test files]
+?   	github.com/localsearch/cli/pkg/types	[no test files]
+ok  	github.com/localsearch/cli/cmd/searchcli	0.011s
+ok  	github.com/localsearch/cli/internal/index	0.005s
+ok  	github.com/localsearch/cli/internal/query	0.003s
+ok  	github.com/localsearch/cli/internal/ranker	0.003s
+ok  	github.com/localsearch/cli/internal/tokenizer	0.003s
+
+--- stderr ---
+

@@ -1,0 +1,10 @@
+diff --git a/cmd/searchcli/index_lifecycle_test.go b/cmd/searchcli/index_lifecycle_test.go
+index b451f68..c34a294 100644
+--- a/cmd/searchcli/index_lifecycle_test.go
++++ b/cmd/searchcli/index_lifecycle_test.go
+@@ -157,3 +157,5 @@ func assertSearchPaths(t *testing.T, idx *index.Index, queryText string, want ..
+ 		}
+ 	}
+ }
++
++// gomark trusted verification marker

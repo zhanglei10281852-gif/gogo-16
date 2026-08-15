@@ -1,0 +1,26 @@
+Go result repository container validation
+task_id: 16
+task_type: bugfix
+platform: linux/amd64
+image: gomark-task-16-amd64:8ca2381e6ebd
+started_at: 2026-08-15T07:54:38.113Z
+finished_at: 2026-08-15T07:55:05.333Z
+status: pass
+
+===== command 1 =====
+phase: health_build
+$ docker run --rm --network none --platform linux/amd64 -e GOTOOLCHAIN=local -e GOPROXY=off -e GOSUMDB=off gomark-task-16-amd64:8ca2381e6ebd bash -c set -euo pipefail
+echo "$ go version"
+go version
+cd '/app'
+echo "$ go build ./..."
+GOTOOLCHAIN=local GOPROXY=off GOSUMDB=off go build ./...
+cwd: E:\gomark\tmp\task-package-16-02b97000-2cab-4467-bd30-2c56aca57ddd\source
+actual_exit: 0
+--- stdout ---
+$ go version
+go version go1.22.12 linux/amd64
+$ go build ./...
+
+--- stderr ---
+
